@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>炫彩蛋 · 真3D蛋 + 自转 + 戏剧破壳</title>
+<style>
+  :root{--ink:#2e2750;--bg1:#eafff4;--bg2:#ffeef6;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:radial-gradient(130% 130% at 50% 0%, var(--bg1), var(--bg2));
+    color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-height:100vh;overflow:hidden;
+  }
+  .hint{position:fixed;top:24px;font-size:13px;color:rgba(60,60,90,.55);letter-spacing:.5px;text-align:center;padding:0 16px}
+  .stage{position:relative;width:440px;height:560px;display:flex;align-items:center;justify-content:center}
+
+  /* 背景压暗 */
+  .darken{position:absolute;inset:0;background:#07071a;opacity:0;transition:opacity .3s ease;z-index:4;pointer-events:none}
+  .stage.crack .darken{opacity:.45}
+  .stage.shatter .darken{opacity:.62}
+  .stage.reveal .darken{opacity:.3}
+  .stage.settle .darken{opacity:0}
+
+  /* 星芒射线 */
+  .rays{position:absolute;left:50%;top:50%;width:620px;height:620px;
+    transform:translate(-50%,-50%) scale(.3);
+    background:repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,.95) 0deg 2.4deg, transparent 2.4deg 11deg);
+    -webkit-mask:radial-gradient(circle, #000 0%, #000 26%, transparent 60%);
+    mask:radial-gradient(circle, #000 0%, #000 26%, transparent 60%);
+    opacity:0;z-index:5;pointer-events:none;border-radius:50%;}
+  .stage.shatter .rays{animation:raysburst 1s ease-out forwards}
+  @keyframes raysburst{
+    0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.3)}
+    14%{opacity:.95;transform:translate(-50%,-50%) rotate(22deg) scale(1.15)}
+    100%{opacity:0;transform:translate(-50%,-50%) rotate(64deg) scale(1.5)}
+  }
+
+  /* 白光爆心 */
+  .flash{position:absolute;left:50%;top:50%;width:560px;height:560px;
+    transform:translate(-50%,-50%) scale(.2);
+    background:radial-gradient(circle, #ffffff 0%, rgba(255,255,255,.95) 16%, rgba(255,246,214,.5) 34%, transparent 62%);
+    opacity:0;z-index:6;pointer-events:none;border-radius:50%;}
+  .stage.shatter .flash{animation:flashburst .9s ease-out forwards}
+  @keyframes flashburst{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}
+    12%{opacity:1;transform:translate(-50%,-50%) scale(1.55)}
+    55%{opacity:.85;transform:translate(-50%,-50%) scale(1.75)}
+    100%{opacity:0;transform:translate(-50%,-50%) scale(2.1)}
+  }
+
+  /* 选中描边环 */
+  .ring{position:absolute;left:50%;top:50%;width:280px;height:300px;margin-left:-140px;margin-top:-150px;
+    border-radius:50%;border:2px dashed rgba(120,120,170,0);
+    transition:border-color .25s ease, transform .25s ease;pointer-events:none;z-index:1;}
+  .stage:not(.playing) .egg-rotator:hover + .ring{border-color:rgba(120,120,170,.6);transform:scale(1.06)}
+
+  /* 蛋影 */
+  .egg-shadow{position:absolute;bottom:130px;width:170px;height:28px;border-radius:50%;
+    background:radial-gradient(circle, rgba(40,30,70,.22), transparent 70%);z-index:0;pointer-events:none}
+
+  /* 真3D 蛋容器 */
+  .egg-rotator{position:relative;z-index:2;cursor:pointer}
+  .egg3d-wrap{position:relative;width:240px;height:280px}
+  #egg3d{display:block;width:240px;height:280px;transition:opacity .35s ease}
+  /* 问号：居中、超大、独立炫彩（不受蛋体色相影响） */
+  .q-mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-54%);
+    font:900 120px 'Arial Black',Arial,sans-serif;color:#7fef3c;line-height:1;
+    -webkit-text-stroke:2px rgba(255,255,255,.55);
+    pointer-events:none;transition:opacity .35s ease}
+  .q-hue{animation:qhue 7s linear infinite}
+  @keyframes qhue{to{filter:hue-rotate(360deg)}}
+  /* 裂纹叠层 */
+  .crack-overlay{position:absolute;left:0;top:0;width:240px;height:280px;pointer-events:none}
+  .crack-overlay path{fill:none;stroke:#fff;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 5px #fff)}
+  .crack-overlay .crack-line{opacity:0;transition:opacity .2s ease}
+  .stage.crack .crack-overlay .crack-line,.stage.shatter .crack-overlay .crack-line{opacity:1}
+  /* 破壳后：蛋 + 问号 + 裂纹淡出，交给爆光与卡片 */
+  .stage.shatter #egg3d,.stage.shatter .q-mark,
+  .stage.reveal #egg3d,.stage.reveal .q-mark,
+  .stage.settle #egg3d,.stage.settle .q-mark{opacity:0}
+
+  /* 飞溅碎片 */
+  .fragment{position:absolute;left:calc(50% - 5px);top:calc(50% - 5px);width:10px;height:10px;
+    border-radius:2px;z-index:7;pointer-events:none;opacity:0;
+    animation:fragexplode .95s cubic-bezier(.15,.6,.3,1) forwards}
+  .fragment.a{background:#ffb3d6}.fragment.b{background:#a9d4ff}.fragment.c{background:#9fe3c0}
+  @keyframes fragexplode{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}
+    100%{opacity:0;transform:translate(var(--tx),var(--ty)) rotate(var(--fr)) scale(.3)}}
+  .spark{position:absolute;left:calc(50% - 3px);top:calc(50% - 3px);width:6px;height:6px;border-radius:50%;
+    background:#fff;box-shadow:0 0 7px #fff;z-index:7;pointer-events:none;opacity:0;
+    animation:sparkfly .85s ease-out forwards}
+  @keyframes sparkfly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.2)}}
+  .shard{position:absolute;left:calc(50% - 9px);top:calc(50% - 8px);width:0;height:0;
+    border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:17px solid #ffd9ec;
+    z-index:7;pointer-events:none;opacity:0;
+    animation:shardfly 1.05s cubic-bezier(.1,.7,.3,1) forwards}
+  @keyframes shardfly{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) rotate(var(--fr))}}
+
+  /* 阶段4 显现：项目详情卡 */
+  .card{position:absolute;z-index:8;width:360px;background:#fff;border-radius:22px;overflow:hidden;
+    box-shadow:0 24px 60px rgba(60,40,90,.3),0 4px 12px rgba(0,0,0,.08);
+    opacity:0;transform:scale(.7) translateY(30px);pointer-events:none;
+    transition:opacity .5s ease, transform .5s cubic-bezier(.34,1.56,.64,1);}
+  .stage.reveal .card,.stage.settle .card{opacity:1;transform:scale(1) translateY(0);pointer-events:auto}
+
+  .detail-top{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;border-bottom:1px solid #f0eef5}
+  .detail-brand{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#2e2750}
+  .detail-brand svg{color:#2e2750}
+  .detail-close{border:none;background:#f6f4fb;color:#2e2750;font-size:12px;padding:6px 12px;border-radius:9px;cursor:pointer}
+  .detail-close:hover{background:#efe9fb}
+  .detail-cover{height:150px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;
+    color:#fff;letter-spacing:3px;background:linear-gradient(135deg, var(--accent,#ffca38), #ffffff66)}
+  .detail-head{padding:16px 20px 6px}
+  .detail-meta{font-size:11px;color:rgba(60,60,90,.55);text-transform:uppercase;letter-spacing:1.5px}
+  .detail-head h2{font-size:22px;font-weight:800;margin:3px 0 8px}
+  .detail-desc{font-size:13px;line-height:1.6;color:rgba(60,60,90,.7)}
+  .detail-body{padding:12px 20px 16px;display:flex;flex-direction:column;gap:10px}
+  .detail-block{height:88px;border-radius:12px;background:#f1eef7;display:flex;align-items:center;justify-content:center;
+    color:rgba(60,60,90,.4);font-size:12px}
+  .detail-nav{display:flex;justify-content:space-between;align-items:center;padding:12px 20px 18px;border-top:1px solid #f0eef5;font-size:12px;color:rgba(60,60,90,.55)}
+  .detail-nav button{border:none;background:transparent;color:#2e2750;font-size:13px;font-weight:600;cursor:pointer}
+  .detail-nav button:hover{text-decoration:underline}
+  .detail-foot{font-size:11px;color:rgba(60,60,90,.4);text-align:center;padding:0 0 14px}
+</style>
+</head>
+<body>
+  <div class="hint">真 3D 蛋 · 悬停摇晃 · 点击破壳（蓄势 → 裂纹 → 破裂 → 显现 → 余韵）</div>
+
+  <div class="stage" id="stage">
+    <div class="darken"></div>
+    <div class="rays"></div>
+    <div class="flash"></div>
+
+    <div class="egg-shadow"></div>
+
+    <!-- 真 3D 蛋：canvas + 问号叠层 + 裂纹叠层 -->
+    <div class="egg-rotator" id="egg">
+      <div class="egg3d-wrap">
+        <canvas id="egg3d" width="240" height="280"></canvas>
+        <svg class="crack-overlay" viewBox="0 0 240 280" width="240" height="280">
+          <path class="crack-line" stroke-width="3" d="M55,90 L100,120 L92,170 L140,195 L160,150 L195,170"/>
+          <path class="crack-line" stroke-width="2" opacity=".8" d="M100,120 L75,140 M140,195 L170,225 M160,150 L185,140 M92,170 L70,200"/>
+        </svg>
+        <div class="q-mark q-hue">?</div>
+      </div>
+    </div>
+
+    <div class="ring"></div>
+
+    <div class="card" id="card">
+      <div class="detail-top">
+        <span class="detail-brand">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>
+          </svg>
+          Project Room
+        </span>
+        <button class="detail-close" id="reset">✕ 重新孵化</button>
+      </div>
+      <div class="detail-cover" id="d-cover">YOUTH</div>
+      <div class="detail-head">
+        <p class="detail-meta" id="d-meta">Visual Poster</p>
+        <h2 id="d-title">YOUTH</h2>
+        <p class="detail-desc" id="d-desc"></p>
+      </div>
+      <div class="detail-body">
+        <div class="detail-block">封面 / 主视觉占位</div>
+        <div class="detail-block">过程稿 / 细节占位</div>
+      </div>
+      <div class="detail-nav">
+        <button id="prev">← 上一个</button>
+        <span id="d-count">1 / 6</span>
+        <button id="next">下一个 →</button>
+      </div>
+      <div class="detail-foot">洛克王国元素待补充 ✨</div>
+    </div>
+  </div>
+
+<script>
+  const stage = document.getElementById('stage');
+  const egg = document.getElementById('egg');
+  const PHASES = ['anticipate','crack','shatter','reveal','settle'];
+  let phase = 'idle';
+
+  const projects = [
+    { title:'YOUTH',          meta:'Visual Poster',    accent:'#ffca38', desc:'一组以青春为题的视觉海报，探索色彩与排版的情绪表达。' },
+    { title:'EAT FIRST',      meta:'Food Experience',  accent:'#f35c68', desc:'围绕「先吃」概念的食物体验设计，从包装到互动界面。' },
+    { title:'ACTION POSE',    meta:'Character Shot',   accent:'#8fc8ff', desc:'角色定格镜头研究，捕捉动作瞬间的张力与姿态。' },
+    { title:'SKATER',         meta:'Style Frame',      accent:'#63c6ba', desc:'滑板风格帧设计，街头文化与动态线条的碰撞。' },
+    { title:'PUPLOOP PIXEL',  meta:'Game Study',       accent:'#3ac16f', desc:'像素风游戏课题研究，复古颗粒感与现代玩法的结合。' },
+    { title:'SKATE JUMP',     meta:'Motion Study',     accent:'#f48a73', desc:'跳跃动作的 Motion 研究，拆解力量传递与节奏。' },
+  ];
+  let current = 0;
+
+  const dCover = document.getElementById('d-cover');
+  const dMeta = document.getElementById('d-meta');
+  const dTitle = document.getElementById('d-title');
+  const dDesc = document.getElementById('d-desc');
+  const dCount = document.getElementById('d-count');
+
+  function renderDetail(){
+    const p = projects[current];
+    dCover.textContent = p.title;
+    dCover.style.setProperty('--accent', p.accent);
+    dMeta.textContent = p.meta;
+    dTitle.textContent = p.title;
+    dDesc.textContent = p.desc;
+    dCount.textContent = (current + 1) + ' / ' + projects.length;
+  }
+  renderDetail();
+
+  egg.addEventListener('click', () => { if (phase === 'idle') runSequence(); });
+  document.getElementById('reset').addEventListener('click', (e) => {
+    e.stopPropagation(); stage.className = 'stage'; phase = 'idle'; current = 0; renderDetail();
+  });
+  document.getElementById('next').addEventListener('click', (e) => {
+    e.stopPropagation(); current = (current + 1) % projects.length; renderDetail();
+  });
+  document.getElementById('prev').addEventListener('click', (e) => {
+    e.stopPropagation(); current = (current - 1 + projects.length) % projects.length; renderDetail();
+  });
+
+  function runSequence(){
+    phase = 'anticipate';
+    stage.classList.add('playing');
+    setPhase('anticipate');
+  }
+  function setPhase(p){
+    PHASES.forEach(c => { if (c !== p) stage.classList.remove(c); });
+    stage.classList.add(p);
+    if (p === 'anticipate') setTimeout(() => setPhase('crack'), 520);
+    if (p === 'crack')     setTimeout(() => setPhase('shatter'), 380);
+    if (p === 'shatter'){  spawnBits(); setTimeout(() => setPhase('reveal'), 950); }
+    if (p === 'reveal')    setTimeout(() => setPhase('settle'), 520);
+  }
+  function spawnBits(){
+    const conf = [
+      { cls:'fragment a', n:9,  dist:[90,210] },
+      { cls:'fragment b', n:9,  dist:[90,210] },
+      { cls:'fragment c', n:9,  dist:[90,210] },
+      { cls:'spark',      n:24, dist:[120,230] },
+      { cls:'shard',      n:3,  dist:[110,200] },
+    ];
+    conf.forEach(({cls, n, dist}) => {
+      for (let i = 0; i < n; i++){
+        const el = document.createElement('div');
+        el.className = cls;
+        const ang = Math.random() * Math.PI * 2;
+        const d = dist[0] + Math.random() * (dist[1] - dist[0]);
+        el.style.setProperty('--tx', Math.cos(ang) * d + 'px');
+        el.style.setProperty('--ty', (Math.sin(ang) * d - 30) + 'px');
+        el.style.setProperty('--fr', (Math.random() * 720 - 360) + 'deg');
+        el.style.animationDelay = (Math.random() * 0.08) + 's';
+        stage.appendChild(el);
+        setTimeout(() => el.remove(), 1400);
+      }
+    });
+  }
+</script>
+
+<script type="importmap">
+{ "imports": { "three": "./three.module.js" } }
+</script>
+<script type="module">
+  import * as THREE from 'three';
+  const stage = document.getElementById('stage');
+  const host  = document.getElementById('egg');
+  const canvas = document.getElementById('egg3d');
+  const wrap  = canvas.parentElement;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 240/280, 0.1, 100);
+  camera.position.set(0, 0, 5.2);
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x555577, 0.55));
+  const key = new THREE.DirectionalLight(0xffffff, 1.15); key.position.set(-3, 4, 5); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffffff, 0.55); rim.position.set(3, -2, -4); scene.add(rim);
+  const c1 = new THREE.PointLight(0xff6fae, 0.9, 20); scene.add(c1);
+  const c2 = new THREE.PointLight(0x6fb0ff, 0.9, 20); scene.add(c2);
+
+  // 蛋形：车削几何（绕 y 轴旋转）
+  const prof = [
+    new THREE.Vector2(0.001, -1.25),
+    new THREE.Vector2(0.55, -1.20),
+    new THREE.Vector2(0.86, -1.00),
+    new THREE.Vector2(1.00, -0.62),
+    new THREE.Vector2(1.02, -0.20),
+    new THREE.Vector2(0.96,  0.20),
+    new THREE.Vector2(0.82,  0.62),
+    new THREE.Vector2(0.60,  1.00),
+    new THREE.Vector2(0.34,  1.28),
+    new THREE.Vector2(0.12,  1.42),
+    new THREE.Vector2(0.001, 1.46),
+  ];
+  const geo = new THREE.LatheGeometry(prof, 96);
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: 0xff9ec7, metalness: 0.25, roughness: 0.16,
+    clearcoat: 0.8, clearcoatRoughness: 0.25,
+    iridescence: 0.6, iridescenceIOR: 1.3, reflectivity: 0.5,
+  });
+  const eggMesh = new THREE.Mesh(geo, mat);
+  const group = new THREE.Group();
+  group.add(eggMesh);
+  group.scale.setScalar(0.95);
+  scene.add(group);
+
+  let hovering = false;
+  host.addEventListener('pointerenter', () => hovering = true);
+  host.addEventListener('pointerleave', () => hovering = false);
+
+  function resize(){
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+  resize();
+  addEventListener('resize', resize);
+
+  const clock = new THREE.Clock();
+  let t = 0;
+  function animate(){
+    requestAnimationFrame(animate);
+    t += clock.getDelta();
+
+    const playing    = stage.classList.contains('playing');
+    const shattering = stage.classList.contains('shatter')
+                    || stage.classList.contains('reveal')
+                    || stage.classList.contains('settle');
+    const tremor     = stage.classList.contains('anticipate') || stage.classList.contains('crack');
+
+    if (shattering){
+      group.rotation.y += (0 - group.rotation.y) * 0.15;
+      group.rotation.x += (0 - group.rotation.x) * 0.15;
+      group.rotation.z *= 0.8;
+    } else if (hovering){
+      // 悬停：平滑回正到中心，再做左右晃
+      group.rotation.y += (0 - group.rotation.y) * 0.12;
+      group.rotation.x += (0 - group.rotation.x) * 0.12;
+      group.rotation.z  = Math.sin(t * 6) * 0.20;
+    } else if (playing && tremor){
+      // 破壳前：回正 + 蓄势微颤
+      group.rotation.y += (0 - group.rotation.y) * 0.12;
+      group.rotation.z  = Math.sin(t * 34) * 0.05;
+    } else if (playing){
+      group.rotation.y += (0 - group.rotation.y) * 0.12;
+      group.rotation.z *= 0.85;
+    } else {
+      // 待机：以圆心为中心顺时针自转
+      group.rotation.z *= 0.85;
+      group.rotation.y -= 0.014;
+    }
+
+    // 炫彩：粉↔紫↔蓝 区间循环
+    const h = 0.78 + 0.17 * Math.sin(t * 0.5);
+    mat.color.setHSL(h, 0.55, 0.72);
+    // 彩光流动，制造虹彩光泽
+    c1.position.set(Math.cos(t * 0.7) * 3,  2, Math.sin(t * 0.7) * 3);
+    c2.position.set(Math.cos(t * 0.7 + Math.PI) * 3, -1, Math.sin(t * 0.7 + Math.PI) * 3);
+
+    renderer.render(scene, camera);
+  }
+  animate();
+</script>
+</body>
+</html>

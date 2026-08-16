@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>蛋 · 真3D vs 伪3D 对比</title>
+<style>
+  *{margin:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:radial-gradient(circle at 30% 20%,#fde8f3,#e6f0ff 60%,#eafaf1);
+    color:#3a3358;display:flex;flex-direction:column}
+  header{padding:18px 24px 6px}
+  header h1{font-size:18px;font-weight:700;letter-spacing:.5px}
+  header p{font-size:12.5px;opacity:.7;margin-top:4px}
+  .wrap{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .panel{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    border-right:1px dashed rgba(120,110,160,.25);overflow:hidden}
+  .panel:last-child{border-right:none}
+  .tag{position:absolute;top:14px;left:50%;transform:translateX(-50%);
+    font-size:12px;font-weight:700;padding:5px 14px;border-radius:999px;
+    background:rgba(255,255,255,.7);backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(80,60,120,.12)}
+  .hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);
+    font-size:11.5px;opacity:.6;white-space:nowrap}
+  /* ---------- 伪3D（CSS/SVG）---------- */
+  .pseudo-stage{width:220px;height:260px;position:relative;display:flex;align-items:center;justify-content:center}
+  .pseudo-egg{position:relative;width:170px;height:210px;transform-origin:50% 50%;
+    animation:pspin 11s linear infinite;transition:transform .45s cubic-bezier(.34,1.2,.64,1);cursor:pointer}
+  .pseudo-stage:hover .pseudo-egg{animation:none;transform:rotate(0deg)}
+  .pseudo-stage:hover .pseudo-inner{animation:psway .55s ease-in-out .18s infinite}
+  @keyframes pspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  @keyframes psway{0%,100%{transform:rotate(-11deg)}50%{transform:rotate(11deg)}}
+  .pseudo-inner{transform-origin:50% 50%;display:inline-block}
+  .pseudo-shadow{position:absolute;bottom:18px;width:150px;height:24px;border-radius:50%;
+    background:radial-gradient(circle,rgba(60,40,90,.22),transparent 70%)}
+  .body-hue{animation:phue 16s ease-in-out infinite}
+  @keyframes phue{0%{filter:hue-rotate(0)}50%{filter:hue-rotate(-140deg)}100%{filter:hue-rotate(0)}}
+  .q-hue{animation:qhue 7s linear infinite}
+  @keyframes qhue{to{filter:hue-rotate(360deg)}}
+  /* 真3D 面板 */
+  #egg3d{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+  #egg3d:active{cursor:grabbing}
+  .fallback{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    font-size:13px;opacity:.7;text-align:center;line-height:1.6;display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>蛋 · 真 3D vs 伪 3D 对比小样</h1>
+  <p>左边是 WebGL 真三维实体蛋（可拖动绕看），右边是纯 CSS/SVG 靠光影伪装的立体。看哪个更像你要的"三维蛋"。</p>
+</header>
+
+<div class="wrap">
+  <!-- 真3D -->
+  <div class="panel">
+    <div class="tag">真 3D · Three.js</div>
+    <canvas id="egg3d"></canvas>
+    <div class="fallback" id="fb">需要联网加载 3D 库（three.js）。<br>当前网络拉不到 CDN 时此面板为空。</div>
+    <div class="hint">待机：自转 ｜ 悬停：回正 + 左右晃 ｜ 拖动：绕看立体</div>
+  </div>
+  <!-- 伪3D -->
+  <div class="panel">
+    <div class="tag">伪 3D · CSS/SVG</div>
+    <div class="pseudo-stage">
+      <div class="pseudo-shadow"></div>
+      <div class="pseudo-egg">
+        <div class="pseudo-inner">
+          <svg width="170" height="210" viewBox="0 0 200 240">
+            <defs>
+              <radialGradient id="pg-body" cx="38%" cy="30%" r="78%">
+                <stop offset="0%"  stop-color="#ffffff"/>
+                <stop offset="34%" stop-color="#ffb3d6"/>
+                <stop offset="100%" stop-color="#9c5fb0"/>
+              </radialGradient>
+              <radialGradient id="pg-rim" cx="50%" cy="46%" r="55%">
+                <stop offset="60%" stop-color="rgba(40,20,60,0)"/>
+                <stop offset="100%" stop-color="rgba(40,20,70,.45)"/>
+              </radialGradient>
+              <filter id="pg-blur"><feGaussianBlur stdDeviation="6"/></filter>
+              <filter id="pg-qstroke">
+                <feMorphology operator="dilate" radius="3" in="SourceAlpha" result="o"/>
+                <feFlood flood-color="#fff" result="w"/><feComposite in="w" in2="o" operator="in" result="ow"/>
+                <feMerge><feMergeNode in="ow"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <g class="body-hue">
+              <path d="M100,18 C128,18 150,55 152,105 C153,150 140,214 100,214 C60,214 47,150 48,105 C50,55 72,18 100,18 Z"
+                    fill="url(#pg-body)"/>
+              <ellipse cx="74" cy="70" rx="30" ry="40" fill="#ffffff" opacity=".55" filter="url(#pg-blur)"/>
+              <ellipse cx="120" cy="150" rx="16" ry="24" fill="#ffffff" opacity=".25" filter="url(#pg-blur)"/>
+              <path d="M100,18 C128,18 150,55 152,105 C153,150 140,214 100,214 C60,214 47,150 48,105 C50,55 72,18 100,18 Z"
+                    fill="url(#pg-rim)"/>
+            </g>
+            <g class="q-hue" filter="url(#pg-qstroke)" style="font:900 120px 'Arial Black',Arial">
+              <text x="100" y="155" text-anchor="middle" fill="#2e2750">?</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="hint">待机：平面自转 ｜ 悬停：回正 + 左右晃 ｜ 拖动：无效（它是平的）</div>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module">
+let ok=false;
+try{
+  const THREE = await import('three');
+  ok=true;
+  const canvas=document.getElementById('egg3d');
+  const panel=canvas.parentElement;
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  function resize(){
+    const w=panel.clientWidth,h=panel.clientHeight;
+    renderer.setSize(w,h,false);
+    camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix();
+  }
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(42,1,0.1,100);
+  camera.position.set(0,0,5.2);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x555577,0.55));
+  const key=new THREE.DirectionalLight(0xffffff,1.15);key.position.set(-3,4,5);scene.add(key);
+  const rim=new THREE.DirectionalLight(0xffffff,0.55);rim.position.set(3,-2,-4);scene.add(rim);
+  const c1=new THREE.PointLight(0xff6fae,0.9,20);c1.position.set(3,2,3);scene.add(c1);
+  const c2=new THREE.PointLight(0x6fb0ff,0.9,20);c2.position.set(-3,-1,3);scene.add(c2);
+
+  // 蛋形：车削几何（绕 y 轴旋转）
+  const prof=[];
+  prof.push(new THREE.Vector2(0.001,-1.25));
+  prof.push(new THREE.Vector2(0.55,-1.20));
+  prof.push(new THREE.Vector2(0.86,-1.00));
+  prof.push(new THREE.Vector2(1.00,-0.62));
+  prof.push(new THREE.Vector2(1.02,-0.20));
+  prof.push(new THREE.Vector2(0.96,0.20));
+  prof.push(new THREE.Vector2(0.82,0.62));
+  prof.push(new THREE.Vector2(0.60,1.00));
+  prof.push(new THREE.Vector2(0.34,1.28));
+  prof.push(new THREE.Vector2(0.12,1.42));
+  prof.push(new THREE.Vector2(0.001,1.46));
+  const geo=new THREE.LatheGeometry(prof,96);
+  geo.computeVertexNormals();
+  const mat=new THREE.MeshPhysicalMaterial({color:0xff9ec7,metalness:0.25,roughness:0.16,
+    clearcoat:0.8,clearcoatRoughness:0.25,iridescence:0.6,iridescenceIOR:1.3,reflectivity:0.5});
+  const egg=new THREE.Mesh(geo,mat);
+  const group=new THREE.Group();group.add(egg);scene.add(group);
+
+  let hovering=false,dragging=false,px=0,py=0,t=0;
+  canvas.addEventListener('pointerenter',()=>hovering=true);
+  canvas.addEventListener('pointerleave',()=>{hovering=false;dragging=false;});
+  canvas.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;py=e.clientY;});
+  addEventListener('pointerup',()=>dragging=false);
+  canvas.addEventListener('pointermove',e=>{
+    if(!dragging)return;
+    const dx=e.clientX-px,dy=e.clientY-py;px=e.clientX;py=e.clientY;
+    group.rotation.y+=dx*0.01;group.rotation.x+=dy*0.01;
+  });
+
+  resize();addEventListener('resize',resize);
+  const clock=new THREE.Clock();
+  function animate(){
+    requestAnimationFrame(animate);
+    t+=clock.getDelta();
+    if(hovering||dragging){
+      // 回正到中心 + 左右晃
+      group.rotation.y+=(0-group.rotation.y)*0.12;
+      group.rotation.x+=(0-group.rotation.x)*0.12;
+      group.rotation.z=Math.sin(t*6)*0.20;
+    }else{
+      // 待机：以圆心为中心顺时针自转
+      group.rotation.z*=0.85;
+      group.rotation.y-=0.014;
+    }
+    // 炫彩：粉↔紫↔蓝 区间
+    const h=0.78+0.17*Math.sin(t*0.5);
+    mat.color.setHSL(h,0.55,0.72);
+    // 彩光流动，制造虹彩光泽
+    c1.position.set(Math.cos(t*0.7)*3,2,Math.sin(t*0.7)*3);
+    c2.position.set(Math.cos(t*0.7+Math.PI)*3,-1,Math.sin(t*0.7+Math.PI)*3);
+    renderer.render(scene,camera);
+  }
+  animate();
+}catch(e){console.error(e)}
+// 4 秒后若 3D 没起来，提示
+setTimeout(()=>{ if(!ok) document.getElementById('fb').style.display='block'; },4000);
+</script>
+</body>
+</html>
