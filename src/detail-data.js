@@ -1,130 +1,134 @@
-import egg1 from "./assets/egg-1.png";
-import egg2 from "./assets/egg-2.png";
-import egg3 from "./assets/egg-3.png";
-import egg4 from "./assets/egg-4.png";
-import egg5 from "./assets/egg-5.png";
+import skaterStyleUrl from "./assets/project-skater-style.png";
+import youthUnlimitedUrl from "./assets/project-youth-unlimited.png";
+import actionPoseUrl from "./assets/project-action-pose-current.png";
+import aboutMeUrl from "./assets/project-about-me.png";
+import skateJumpUrl from "./assets/project-skate-jump.png";
+import puploopPixelUrl from "./assets/project-puploop-pixel.png";
+import eatFirstSceneUrl from "./assets/project-eat-first-scene.png";
+import folderPoseUrl from "./assets/folder-card-pose.png";
+import folderYouthUrl from "./assets/folder-card-youth.png";
 
-export const slugOrder = ["youth", "eat-first", "action-pose", "skater", "puploop-pixel", "skate-jump"];
+export const slugOrder = ["ui-design", "youth", "leshan", "portfolio", "comment", "puploop"];
 
 export const detailData = {
+  "ui-design": {
+    title: "UI Design",
+    eyebrow: "Interface · Visual",
+    accent: "#ff5438",
+    lead: "界面与视觉设计实践，关注信息层级、交互节奏与细节质感。",
+    hero: skaterStyleUrl,
+    blocks: [
+      {
+        type: "text",
+        heading: "让界面会说话",
+        body: "用克制的排版与明确的层级，把复杂功能收拢成顺手的日常操作。",
+      },
+      { type: "image", image: folderYouthUrl, caption: "Visual · 视觉稿占位" },
+    ],
+    gallery: [
+      { image: skaterStyleUrl, label: "UI", meta: "Interface" },
+      { image: youthUnlimitedUrl, label: "LAYOUT", meta: "Layout" },
+      { image: puploopPixelUrl, label: "DETAIL", meta: "Detail" },
+    ],
+  },
   youth: {
-    title: "YOUTH",
+    title: "Youth",
     eyebrow: "Visual · Poster",
-    accent: "#ffca38",
+    accent: "#a6dc39",
     lead: "以青春为题的视觉实验，探索色彩、排版与情绪的张力。",
-    hero: egg1,
+    hero: youthUnlimitedUrl,
     blocks: [
       {
         type: "text",
         heading: "能量先于规则",
         body: "先用高饱和撞色和手写感字体抓住情绪，再让信息在视觉节奏中慢慢浮现。",
       },
-      { type: "image", image: egg2, caption: "Process · 过程稿占位" },
+      { type: "image", image: eatFirstSceneUrl, caption: "Poster · 海报占位" },
     ],
     gallery: [
-      { image: egg1, label: "YOUTH", meta: "Visual Poster" },
-      { image: egg2, label: "PROCESS", meta: "Draft" },
-      { image: egg3, label: "DETAIL", meta: "Close-up" },
+      { image: youthUnlimitedUrl, label: "YOUTH", meta: "Visual Poster" },
+      { image: skaterStyleUrl, label: "MOOD", meta: "Mood" },
+      { image: actionPoseUrl, label: "TYPE", meta: "Typography" },
     ],
   },
-  "eat-first": {
-    title: "EAT FIRST",
-    eyebrow: "Food · Experience",
-    accent: "#f35c68",
-    lead: "围绕「先吃」概念的食物体验设计，从视觉到互动界面的完整构思。",
-    hero: egg2,
+  leshan: {
+    title: "Leshan",
+    eyebrow: "Place · Story",
+    accent: "#3188df",
+    lead: "以乐山为题的在地叙事，把城市记忆转译成图像语言。",
+    hero: actionPoseUrl,
     blocks: [
       {
         type: "text",
-        heading: "从食欲到体验",
-        body: "把「吃」的本能冲动转化为可触摸、可参与的视觉语言。",
+        heading: "在地即素材",
+        body: "从街巷、山水到烟火气，提取最能代表地方的视觉符号。",
       },
-      { type: "image", image: egg3, caption: "Scene · 场景占位" },
+      { type: "image", image: folderPoseUrl, caption: "Scene · 场景占位" },
     ],
     gallery: [
-      { image: egg2, label: "EAT FIRST", meta: "Food Experience" },
-      { image: egg3, label: "SCENE", meta: "Context" },
-      { image: egg4, label: "UI", meta: "Interface" },
+      { image: actionPoseUrl, label: "LESHAN", meta: "Place Story" },
+      { image: aboutMeUrl, label: "PORTRAIT", meta: "Portrait" },
+      { image: skateJumpUrl, label: "CITY", meta: "City" },
     ],
   },
-  "action-pose": {
-    title: "ACTION POSE",
-    eyebrow: "Character · Shot",
-    accent: "#8fc8ff",
-    lead: "角色定格镜头研究，捕捉动作瞬间的张力与姿态。",
-    hero: egg3,
+  portfolio: {
+    title: "Portfolio",
+    eyebrow: "Selected · Work",
+    accent: "#12b8ad",
+    lead: "精选作品合集，呈现从概念到落地的完整设计路径。",
+    hero: aboutMeUrl,
     blocks: [
       {
         type: "text",
-        heading: "从 Pose 读动作",
-        body: "关键帧决定动作的叙事性，让一帧静态也能读出「下一秒」。",
+        heading: "少即是多",
+        body: "每个项目只保留最关键的一帧，让作品自己说话。",
       },
-      { type: "image", image: egg4, caption: "Pose · 姿态占位" },
+      { type: "image", image: puploopPixelUrl, caption: "Work · 作品占位" },
     ],
     gallery: [
-      { image: egg3, label: "ACTION POSE", meta: "Character Shot" },
-      { image: egg4, label: "POSE", meta: "Key Frame" },
-      { image: egg5, label: "COLOR", meta: "Color Study" },
+      { image: aboutMeUrl, label: "PORTFOLIO", meta: "Selected Work" },
+      { image: skateJumpUrl, label: "CASE", meta: "Case" },
+      { image: youthUnlimitedUrl, label: "VISUAL", meta: "Visual" },
     ],
   },
-  skater: {
-    title: "SKATER",
-    eyebrow: "Style · Frame",
-    accent: "#63c6ba",
-    lead: "滑板风格帧设计，街头文化与动态线条的碰撞。",
-    hero: egg4,
+  comment: {
+    title: "Comment",
+    eyebrow: "Social · Voice",
+    accent: "#a8dc36",
+    lead: "围绕评论与表达的设计探索，让用户的声音被看见。",
+    hero: skateJumpUrl,
     blocks: [
       {
         type: "text",
-        heading: "动态线条",
-        body: "用倾斜、速度线与高对比色块表现滑板的自由与速度。",
+        heading: "表达需要形状",
+        body: "把抽象的观点具象成可交互的视觉容器，降低表达门槛。",
       },
-      { type: "image", image: egg5, caption: "Style · 风格占位" },
+      { type: "image", image: skaterStyleUrl, caption: "Voice · 表达占位" },
     ],
     gallery: [
-      { image: egg4, label: "SKATER", meta: "Style Frame" },
-      { image: egg5, label: "LINE", meta: "Motion Line" },
-      { image: egg1, label: "COLOR", meta: "Palette" },
+      { image: skateJumpUrl, label: "COMMENT", meta: "Social Voice" },
+      { image: folderYouthUrl, label: "TALK", meta: "Talk" },
+      { image: eatFirstSceneUrl, label: "FEED", meta: "Feed" },
     ],
   },
-  "puploop-pixel": {
-    title: "PUPLOOP PIXEL",
-    eyebrow: "Game · Study",
-    accent: "#3ac16f",
-    lead: "像素风游戏课题研究，复古颗粒感与现代玩法的结合。",
-    hero: egg5,
+  puploop: {
+    title: "PupLoop",
+    eyebrow: "Product · Loop",
+    accent: "#7946e8",
+    lead: "像素风产品课题研究，用循环隐喻真实的闭环体验。",
+    hero: puploopPixelUrl,
     blocks: [
       {
         type: "text",
         heading: "把流程变成玩法",
         body: "用像素与循环隐喻真实的闭环体验，让用户在「玩」中理解产品逻辑。",
       },
-      { type: "image", image: egg1, caption: "Pixel · 像素占位" },
+      { type: "image", image: actionPoseUrl, caption: "Pixel · 像素占位" },
     ],
     gallery: [
-      { image: egg5, label: "PUPLOOP PIXEL", meta: "Game Study" },
-      { image: egg1, label: "LOOP", meta: "Service Design" },
-      { image: egg2, label: "SCENE", meta: "Food Experience" },
-    ],
-  },
-  "skate-jump": {
-    title: "SKATE JUMP",
-    eyebrow: "Motion · Study",
-    accent: "#f48a73",
-    lead: "跳跃动作的 Motion 研究，拆解力量传递与节奏。",
-    hero: egg1,
-    blocks: [
-      {
-        type: "text",
-        heading: "力量与节奏",
-        body: "从起跳到滞空，分析重心转移与动作幅度，让动态更有说服力。",
-      },
-      { type: "image", image: egg2, caption: "Jump · 跳跃占位" },
-    ],
-    gallery: [
-      { image: egg1, label: "SKATE JUMP", meta: "Motion Study" },
-      { image: egg2, label: "FORCE", meta: "Energy Flow" },
-      { image: egg3, label: "TIMING", meta: "Rhythm" },
+      { image: puploopPixelUrl, label: "PUPLOOP", meta: "Product Loop" },
+      { image: youthUnlimitedUrl, label: "LOOP", meta: "Loop" },
+      { image: aboutMeUrl, label: "SYSTEM", meta: "System" },
     ],
   },
 };
